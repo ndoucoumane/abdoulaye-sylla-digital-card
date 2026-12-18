@@ -17,4 +17,15 @@ export const formattedAddress = () => {
 export const mapsLink = () =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`ESCALE, ${formattedAddress()}`)}`;
 
-export const displayUrl = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+/** Fichier .vcf publié à la racine du site par le plugin Vite (voir vite.config.ts). */
+export const vCardLink = () => `${import.meta.env.BASE_URL}${profile.vCardFileName}`;
+
+/**
+ * Sur iOS, sans attribut download, Safari ouvre directement l'aperçu « Créer un contact » ;
+ * avec, il range le fichier dans Téléchargements.
+ */
+export const isIOS = () =>
+  /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
+
+export const displayUrl =(url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');

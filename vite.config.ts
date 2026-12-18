@@ -1,9 +1,32 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { profile } from './src/config/profile.ts';
+import { generateVCard, VCARD_MIME_TYPE } from './src/utils/generateVCard.ts';
+
+const base = '/abdoulaye-sylla-digital-card/';
+
+/**
+ * Publie la fiche contact comme un vrai fichier statique : contrairement à un Blob créé
+ * dans la page, il s'ouvre aussi depuis les navigateurs intégrés (lecteurs QR, WhatsApp…).
+ */
+function vCardFile(): Plugin {
+  return {
+    name: 'escale-vcard',
+    configureServer(server) {
+      server.middlewares.use(`${base}${profile.vCardFileName}`, (_req, res) => {
+        res.setHeader('Content-Type', VCARD_MIME_TYPE);
+        res.end(generateVCard(profile));
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: profile.vCardFileName, source: generateVCard(profile) });
+    },
+  };
+}
 
 // GitHub Pages sert le site sous /<nom-du-repository>/
 export default defineConfig({
-  base: '/abdoulaye-sylla-digital-card/',
-  plugins: [react(), tailwindcss()],
+  base,
+  plugins: [react(), tailwindcss(), vCardFile()],
 });

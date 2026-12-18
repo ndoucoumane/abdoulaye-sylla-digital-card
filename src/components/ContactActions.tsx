@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Globe, Mail, MessageCircle, Phone, Smartphone, UserPlus } from 'lucide-react';
 import { profile } from '../config/profile.ts';
-import { mailtoLink, telLink, whatsappLink } from '../utils/contactLinks.ts';
+import { isIOS, mailtoLink, telLink, vCardLink, whatsappLink } from '../utils/contactLinks.ts';
 
 interface ActionTileProps {
   href: string;
@@ -33,13 +33,15 @@ export function ContactActions() {
 
   return (
     <section aria-label="Actions de contact" className="px-5 pt-8">
-      <button
-        type="button"
+      <a
+        href={vCardLink()}
+        {...(!isIOS() && { download: profile.vCardFileName })}
+        aria-label={`Enregistrer ${profile.fullName} dans vos contacts`}
         className="flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-escale-green px-5 text-base font-semibold text-white shadow-[0_8px_20px_-10px_rgba(7,91,53,0.7)] transition-colors duration-200 hover:bg-escale-deep active:bg-escale-deep"
       >
         <UserPlus size={20} strokeWidth={2} aria-hidden="true" />
         Enregistrer le contact
-      </button>
+      </a>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
         <ActionTile

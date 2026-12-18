@@ -26,10 +26,18 @@ function vCardFile(): Plugin {
   };
 }
 
+/** Les balises Open Graph exigent des URL absolues : elles sont tirées de profile.publicUrl. */
+function publicUrlPlaceholder(): Plugin {
+  return {
+    name: 'escale-public-url',
+    transformIndexHtml: (html) => html.replaceAll('%CARD_PUBLIC_URL%', profile.publicUrl),
+  };
+}
+
 // GitHub Pages sert le site sous /<nom-du-repository>/
 export default defineConfig({
   base,
-  plugins: [react(), tailwindcss(), vCardFile()],
+  plugins: [react(), tailwindcss(), vCardFile(), publicUrlPlaceholder()],
   build: {
     rolldownOptions: {
       // Le générateur de QR Code est une page séparée : la carte publique ne charge pas la bibliothèque qrcode.

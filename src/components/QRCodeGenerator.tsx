@@ -8,7 +8,6 @@ const fileBaseName = `QR-${profile.vCardFileName.replace(/\.vcf$/, '')}`;
 interface QRCodes {
   url: string;
   svg: string;
-  png: string;
 }
 
 function downloadFile(href: string, fileName: string) {
@@ -33,8 +32,8 @@ export function QRCodeGenerator() {
   useEffect(() => {
     if (!checkedUrl) return;
     let cancelled = false;
-    Promise.all([generateQRCodeSVG(checkedUrl), generateQRCodePNG(checkedUrl)]).then(([svg, png]) => {
-      if (!cancelled) setCodes({ url: checkedUrl, svg, png });
+    generateQRCodeSVG(checkedUrl).then((svg) => {
+      if (!cancelled) setCodes({ url: checkedUrl, svg });
     });
     return () => {
       cancelled = true;
@@ -55,6 +54,12 @@ export function QRCodeGenerator() {
     const blobUrl = URL.createObjectURL(new Blob([current.svg], { type: 'image/svg+xml' }));
     downloadFile(blobUrl, `${fileBaseName}.svg`);
     setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  };
+
+  // Le PNG 2048 px est coûteux : il n'est généré qu'au moment du téléchargement.
+  const downloadPNG = async () => {
+    if (!current) return;
+    downloadFile(await generateQRCodePNG(current.url), `${fileBaseName}.png`);
   };
 
   return (
@@ -132,7 +137,7 @@ export function QRCodeGenerator() {
         </button>
         <button
           type="button"
-          onClick={() => current && downloadFile(current.png, `${fileBaseName}.png`)}
+          onClick={downloadPNG}
           disabled={!current}
           className={`${buttonClass} border border-escale-green text-escale-green hover:bg-escale-mist`}
         >

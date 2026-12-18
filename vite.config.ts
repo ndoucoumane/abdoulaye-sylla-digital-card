@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -29,4 +30,13 @@ function vCardFile(): Plugin {
 export default defineConfig({
   base,
   plugins: [react(), tailwindcss(), vCardFile()],
+  build: {
+    rolldownOptions: {
+      // Le générateur de QR Code est une page séparée : la carte publique ne charge pas la bibliothèque qrcode.
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        qr: fileURLToPath(new URL('./qr/index.html', import.meta.url)),
+      },
+    },
+  },
 });
